@@ -1,4 +1,5 @@
 <div align="center">
+<img width="102" height="89" alt="logo" src="https://github.com/user-attachments/assets/a3e92766-5249-4d84-9dbf-7b9efe522db9" />
 
 # KriyaSense
 
