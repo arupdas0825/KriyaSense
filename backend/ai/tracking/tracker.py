@@ -13,7 +13,7 @@ only depends on Track.track_id being stable across frames, not on how
 it's computed.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import hypot
 from typing import Dict, List, Optional, Tuple
 
@@ -64,13 +64,13 @@ class CentroidTracker:
 
             if best_id is not None:
                 track = self._tracks[best_id]
-                track.bbox = det.bbox
+                track.bbox = replace(det.bbox)
                 track.confidence = det.confidence
                 track.misses = 0
                 unmatched_ids.discard(best_id)
                 results.append(track)
             else:
-                track = Track(track_id=self._next_id, label=det.label, bbox=det.bbox, confidence=det.confidence)
+                track = Track(track_id=self._next_id, label=det.label, bbox=replace(det.bbox), confidence=det.confidence)
                 self._tracks[track.track_id] = track
                 self._next_id += 1
                 results.append(track)
@@ -79,4 +79,5 @@ class CentroidTracker:
             self._tracks[tid].misses += 1
         self._tracks = {tid: t for tid, t in self._tracks.items() if t.misses <= self.max_age}
 
-        return results
+        # Keep historical frames independent from later matches and misses.
+        return [replace(t, bbox=replace(t.bbox)) for t in results]
